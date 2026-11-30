@@ -1,0 +1,28 @@
+name: Replace index.html with updated site
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  replace:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Replace index.html with casakee.html
+        run: |
+          test -f casakee.html || { echo "casakee.html missing"; exit 1; }
+          test -s casakee.html || { echo "casakee.html empty"; exit 1; }
+          wc -c casakee.html
+          grep -qi "browse" casakee.html || { echo "sanity check failed: 'browse' not found"; exit 1; }
+          rm -f index.html
+          mv casakee.html index.html
+          rm -rf .github
+          git config user.name "lookseawave-blip"
+          git config user.email "lookseawave-blip@users.noreply.github.com"
+          git add -A
+          git status --short
+          git commit -m "Brighten map to light style" || { echo "nothing to commit"; exit 1; }
+          git push
